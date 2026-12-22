@@ -73,7 +73,7 @@ export function computeTotals(
     subtotal += lineTotal;
     vat += (lineTotal * product.vatRate) / 100;
   }
-  const total = subtotal + delivery;
+  const total = subtotal + Number(delivery); // delivery is a constant string with 2 decimals, so Number() is safe here
   return {
     subtotal: subtotal.toFixed(2),
     vat: vat.toFixed(2),
