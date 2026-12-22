@@ -74,13 +74,18 @@ export function computeTotals(
     if (!product) throw new Error(`Unknown product ${line.productId}`);
     const lineTotal = Number(line.unitPrice) * line.quantity;
     subtotal += lineTotal;
-    vat += (lineTotal * product.vatRate) / 100;
+    // vat += (lineTotal * product.vatRate) / 100;
+    /** VAT for this line is already included in the unit price, so we need to extract it. The formula is:
+     * VAT = (lineTotal * vatRate) / (100 + vatRate)
+    */
+   const rate = product.vatRate / 100; // will be 0 for 0% VAT
+    vat += rate > 0 ? (lineTotal * rate) / (1 + rate) : 0;
   }
   const total = subtotal + Number(delivery); // delivery is a constant string with 2 decimals, so Number() is safe here
   return {
     subtotal: subtotal.toFixed(2),
     vat: vat.toFixed(2),
     delivery,
-    total: String(total),
+    total: String(total.toFixed(2)),
   };
 }
