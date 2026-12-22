@@ -11,6 +11,12 @@ const post = (path: string, body: unknown, headers: Record<string, string> = {})
     body: JSON.stringify(body),
   });
 
+  const get = (path: string, headers: Record<string, string> = {}) =>
+  app.request(path, {
+    method: "GET",
+    headers,
+  });
+
 describe("API", () => {
   it("lists products", async () => {
     const res = await app.request("/products");
@@ -43,5 +49,18 @@ describe("API", () => {
       { "x-user-id": "u_alice" },
     );
     expect(res.status).toBe(400);
+  });
+
+  it("refuses to fetch an order belonging to a different user", async () => {
+    const created = await post(
+      "/orders",
+      { lines: [{ productId: 1, quantity: 1 }] },
+      { "x-user-id": "u_alice" },
+    );
+    expect(created.status).toBe(201);
+    const { data: order } = (await created.json()) as { data: { id: number } };
+
+    const res = await get(`/orders/${order.id}`, { "x-user-id": "u_bob" });
+    expect(res.status).toBe(403); // change to 404 if your handler scopes the lookup by userId
   });
 });

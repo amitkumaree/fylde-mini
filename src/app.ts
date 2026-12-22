@@ -90,9 +90,12 @@ app.post("/orders", async (c) => {
 
 // View one order
 app.get("/orders/:id", (c) => {
+  /* users should be allowed to view their own orders only*/
+  const userId = c.get("userId");
   const id = Number(c.req.param("id"));
   const order = db.orders.find((o) => o.id === id);
   if (!order) return c.json({ error: "Not found" }, 404);
+  if (order.userId !== userId) return c.json({ error: "Unauthorised" }, 401);
   return c.json({ data: order });
 });
 
