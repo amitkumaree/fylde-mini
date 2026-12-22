@@ -23,4 +23,10 @@ describe("nextDispatchDate (Part 2)", () => {
     expect(nextDispatchDate(new Date("2026-12-22T13:00:00Z"), XMAS)).toBe("2026-12-29");
   });
   // Add your own tests below (summer time, exactly 12:00, ...).
+  it("handles summer time correctly", () => {
+    expect(nextDispatchDate(new Date("2027-07-12T08:00:00Z"))).toBe("2027-07-12");
+  });
+  it("exactly 12:00 goes out the same day", () => {
+    expect(nextDispatchDate(new Date("2027-01-11T12:00:00Z"))).toBe("2027-01-12");
+  });
 });
