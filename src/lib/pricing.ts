@@ -33,9 +33,12 @@ export function isPriceLockActive(
   now: Date,
 ): boolean {
   if (!lastDispatch) return false;
-  const daysSince = Math.floor(
-    (now.getTime() - lastDispatch.getTime()) / DAY_MS,
-  );
+  // const daysSince = Math.floor(
+  //   (now.getTime() - lastDispatch.getTime()) / DAY_MS,
+  // );
+  /** Removed math.floor as removing edge cases */
+  const daysSince = 
+    (now.getTime() - lastDispatch.getTime()) / DAY_MS;
   return daysSince <= PRICE_LOCK_DAYS;
 }
 
